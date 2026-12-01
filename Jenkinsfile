@@ -23,13 +23,11 @@ pipeline {
         }
 
        
+
 stage('Build') {
     steps {
         script {
-            def tag = env.GIT_BRANCH ?: ''
-
-            tag = tag.replace('refs/tags/', '')
-                     .replace('origin/', '')
+            def tag = params.VERSION.trim()
 
             if (!(tag ==~ /v[0-9]+\.[0-9]+\.[0-9]+/)) {
                 error "Version invalide : ${tag}"
@@ -46,6 +44,7 @@ stage('Build') {
         }
     }
 }
+
 
 
         stage('Run') {
