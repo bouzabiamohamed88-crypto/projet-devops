@@ -26,9 +26,8 @@ pipeline {
             steps {
                 script {
                     def tag = bat(
-                        returnStatus: true,
                         returnStdout: true,
-                        script: '@git describe --tags --exact-match 2>NUL'
+                        script: 'powershell -NoProfile -Command "$tag = git describe --tags --exact-match 2>$null; if ($tag) { Write-Output $tag } else { Write-Output latest }"'
                     ).trim()
 
                     if (tag && tag.startsWith('v')) {
