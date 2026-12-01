@@ -25,10 +25,14 @@ pipeline {
         stage('Build') {
             steps {
                 script {
-                    def tag = bat(
+                   def tag = bat(
                         returnStdout: true,
-                        script: 'powershell -NoProfile -Command "$tag = git describe --tags --exact-match 2>$null; if ($tag) { Write-Output $tag } else { Write-Output latest }"'
+                        script: 'powershell -NoProfile -Command "git tag --points-at HEAD"'
                     ).trim()
+                    
+                    if (!tag) {
+                        error 'Aucun tag Git trouvé sur ce commit'
+                    }
 
                     if (tag && tag.startsWith('v')) {
                         env.IMAGE_TAG = tag
