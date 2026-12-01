@@ -22,36 +22,31 @@ pipeline {
             }
         }
 
-        stage('Build') {
-            steps {
-                script {
-                    def tag = bat(
-                        returnStdout: true,
-                        script: '@git tag --points-at HEAD'
-                    ).trim()
+       
+stage('Build') {
+    steps {
+        script {
+            def tag = env.GIT_BRANCH ?: ''
 
-                    if (!tag) {
-                        tag = bat(
-                            returnStdout: true,
-                            script: '@git describe --tags --exact-match HEAD'
-                        ).trim()
-                    }
+            tag = tag.replace('refs/tags/', '')
+                     .replace('origin/', '')
 
-                    if (!(tag ==~ /v[0-9]+\.[0-9]+\.[0-9]+/)) {
-                        error "Invalid or missing version tag: ${tag}"
-                    }
-
-                    env.IMAGE_TAG = tag
-                    env.PIPELINE_NAME = 'Pipeline 3 - Versioned Build'
-
-                    writeFile file: 'version.txt', text: tag
-
-                    echo "Detected version: ${tag}"
-
-                    bat 'docker build -t projet-devops:%IMAGE_TAG% .'
-                }
+            if (!(tag ==~ /v[0-9]+\.[0-9]+\.[0-9]+/)) {
+                error "Version invalide : ${tag}"
             }
+
+            env.IMAGE_TAG = tag
+            env.PIPELINE_NAME = 'Pipeline 3 - Versioned Build'
+
+            writeFile file: 'version.txt', text: tag
+
+            echo "Version détectée : ${tag}"
+
+            bat 'docker build -t projet-devops:%IMAGE_TAG% .'
         }
+    }
+}
+
 
         stage('Run') {
             steps {
