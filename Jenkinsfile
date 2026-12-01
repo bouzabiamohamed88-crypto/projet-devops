@@ -27,7 +27,8 @@ pipeline {
 stage('Build') {
     steps {
         script {
-            def tag = params.VERSION.trim()
+            def tag = params.VERSION ?: 'latest'
+            tag = tag.trim()
 
             if (!(tag ==~ /v[0-9]+\.[0-9]+\.[0-9]+/)) {
                 error "Version invalide : ${tag}"
