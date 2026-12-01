@@ -24,18 +24,22 @@ pipeline {
 
        
 
+
 stage('Build') {
     steps {
         script {
             def tag = params.VERSION ?: 'latest'
             tag = tag.trim()
 
-            if (!(tag ==~ /v[0-9]+\.[0-9]+\.[0-9]+/)) {
+            if (tag == 'latest') {
+                env.IMAGE_TAG = 'latest'
+                env.PIPELINE_NAME = 'Build and Smoke Test'
+            } else if (tag ==~ /v[0-9]+\.[0-9]+\.[0-9]+/) {
+                env.IMAGE_TAG = tag
+                env.PIPELINE_NAME = 'Pipeline 3 - Versioned Build'
+            } else {
                 error "Version invalide : ${tag}"
             }
-
-            env.IMAGE_TAG = tag
-            env.PIPELINE_NAME = 'Pipeline 3 - Versioned Build'
 
             writeFile file: 'version.txt', text: tag
 
@@ -45,6 +49,7 @@ stage('Build') {
         }
     }
 }
+
 
 
 
