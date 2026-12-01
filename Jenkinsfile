@@ -22,32 +22,29 @@ pipeline {
             }
         }
 
-        stage('Build') {
-            steps {
-                script {
-                   def tag = bat(
-                        returnStdout: true,
-                        script: 'powershell -NoProfile -Command "git tag --points-at HEAD"'
-                    ).trim()
-                    
-                    if (!tag) {
-                        error 'Aucun tag Git trouvé sur ce commit'
-                    }
+       stage('Build') {
+    steps {
+        script {
+            def tag = bat(
+                returnStdout: true,
+                script: 'git describe --tags --exact-match'
+            ).trim()
 
-                    if (tag && tag.startsWith('v')) {
-                        env.IMAGE_TAG = tag
-                        env.PIPELINE_NAME = 'Pipeline 3 - Versioned Build'
-                    } else {
-                        env.IMAGE_TAG = 'latest'
-                        env.PIPELINE_NAME = 'Build and Smoke Test'
-                    }
-
-                    writeFile file: 'version.txt', text: env.IMAGE_TAG
-
-                    bat 'docker build -t projet-devops:%IMAGE_TAG% .'
-                }
+            if (!tag || !tag.startsWith('v')) {
+                error 'Tag de version vX.Y.Z introuvable'
             }
+
+            env.IMAGE_TAG = tag
+            env.PIPELINE_NAME = 'Pipeline 3 - Versioned Build'
+
+            writeFile file: 'version.txt', text: env.IMAGE_TAG
+
+            echo "Version détectée : ${env.IMAGE_TAG}"
+
+            bat 'docker build -t projet-devops:%IMAGE_TAG% .'
         }
+    }
+}
 
         stage('Run') {
             steps {
